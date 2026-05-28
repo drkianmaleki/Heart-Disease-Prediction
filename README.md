@@ -1,114 +1,302 @@
 # Heart Disease Prediction: End-to-End MLOps Pipeline
 
-## Project Overview
-This project implements a complete, production-ready MLOps pipeline for predicting heart disease. Rather than focusing solely on model accuracy, this project demonstrates the infrastructure and automation required to manage a machine learning lifecycle, applying best practices in version control, experiment tracking, automated testing, CI/CD, and drift monitoring.
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
+![MLflow](https://img.shields.io/badge/MLflow-Experiment%20Tracking-blue)
+![DVC](https://img.shields.io/badge/DVC-Data%20Versioning-purple)
+![pytest](https://img.shields.io/badge/tests-pytest-green)
+![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-black)
+![Evidently](https://img.shields.io/badge/Monitoring-Evidently-teal)
+![License](https://img.shields.io/badge/Use-Portfolio%20Project-lightgrey)
 
-The pipeline includes:
-*   **Version Control**: Git for code and DVC for data tracking.
-*   **Experiment Tracking**: MLflow for logging hyperparameters, metrics, and model artifacts.
-*   **Automated Testing**: `pytest` suite covering unit tests, data validation, and model performance.
-*   **CI/CD**: GitHub Actions workflows to automate testing and training.
-*   **Monitoring**: Drift detection using Evidently to identify feature distribution shifts.
+End-to-end MLOps pipeline for heart disease prediction, focused on reproducibility, experiment tracking, automated testing, CI/CD, and data drift monitoring.
+
+> **Disclaimer:** This project is for educational and portfolio purposes only. It is not intended for clinical use, diagnosis, treatment decisions, or medical advice.
+
+## Project overview
+
+This project implements a machine learning pipeline for predicting the presence of heart disease using tabular clinical-style features. The goal is not only to train a classifier, but to demonstrate the supporting infrastructure required for a responsible machine learning lifecycle.
+
+The project includes:
+
+* **Data versioning** with DVC
+* **Experiment tracking** with MLflow
+* **Model training and evaluation** using scikit-learn
+* **Automated testing** with pytest
+* **CI/CD automation** with GitHub Actions
+* **Data drift monitoring** with Evidently
+* **Configuration-driven workflow** using `configs/config.yaml`
+
+## Why this project matters
+
+Many ML projects stop at model training. This repository focuses on what happens around the model:
+
+* keeping data and code versioned
+* tracking model experiments
+* validating data and model behavior with tests
+* automating checks through CI/CD
+* monitoring drift after deployment-like data changes
+* making the project reproducible and maintainable
+
+This makes the project relevant for **Data Scientist**, **ML Engineer**, and **MLOps** roles.
 
 ## Dataset
-The project uses the **Heart Disease Prediction** dataset from the UCI Machine Learning Repository. 
-- **Task**: Binary Classification (Predicting presence of heart disease).
-- **Features**: 14 attributes including age, sex, chest pain type, blood pressure, cholesterol, etc.
-- **Preprocessing**: The pipeline handles missing values (imputation) and encodes categorical variables.
 
-## Repository Structure
+The project uses a heart disease prediction dataset derived from the UCI Heart Disease dataset.
+
+* **Task:** binary classification
+* **Target:** presence or absence of heart disease
+* **Features:** clinical-style variables such as age, sex, chest pain type, resting blood pressure, cholesterol, fasting blood sugar, ECG results, maximum heart rate, exercise-induced angina, oldpeak, slope, vessels, and thalassemia category
+
+Typical feature examples include:
+
+| Feature    | Meaning                            |
+| ---------- | ---------------------------------- |
+| `age`      | Patient age                        |
+| `sex`      | Biological sex encoded numerically |
+| `cp`       | Chest pain type                    |
+| `trestbps` | Resting blood pressure             |
+| `chol`     | Serum cholesterol                  |
+| `thalach`  | Maximum heart rate achieved        |
+| `oldpeak`  | ST depression induced by exercise  |
+| `target`   | Heart disease label                |
+
+## Repository structure
+
 ```text
-├── .github/workflows/
-│   └── pipeline.yml        # GitHub Actions CI/CD definition
+Heart-Disease-Prediction/
+├── .github/
+│   └── workflows/
+│       └── pipeline.yml          # GitHub Actions CI/CD workflow
 ├── configs/
-│   └── config.yaml         # Model hyperparameters and file paths
-├── data/                   # Data directory (tracked by DVC)
-│   └── heart.csv.dvc       # DVC pointer file
-├── reports/                # Generated drift reports
-├── src/                    # Source code
-│   ├── preprocess.py       # Data cleaning and feature engineering
-│   ├── train.py            # Model training and MLflow logging
-│   ├── evaluate.py         # Model evaluation metrics
-│   ├── compare_runs.py     # Programmatic MLflow query script
-│   └── monitor_drift.py    # Drift detection script using Evidently
-├── tests/                  # Pytest suite
-│   ├── test_preprocess.py  # Unit tests for data logic
-│   ├── test_data.py        # Data validation tests
-│   └── test_model.py       # Model validation tests
-├── requirements.txt        # Pinned dependencies
-├── .gitignore              # Excludes data, models, and caches
+│   └── config.yaml               # Paths, model settings, and thresholds
+├── data/
+│   └── heart.csv.dvc             # DVC pointer file for dataset tracking
+├── reports/                      # Generated drift reports, usually not committed
+├── src/
+│   ├── preprocess.py             # Data cleaning and preprocessing logic
+│   ├── train.py                  # Model training and MLflow logging
+│   ├── evaluate.py               # Evaluation utilities and metrics
+│   ├── compare_runs.py           # MLflow run comparison
+│   └── monitor_drift.py          # Evidently-based drift monitoring
+├── tests/
+│   ├── test_preprocess.py        # Preprocessing tests
+│   ├── test_data.py              # Data validation tests
+│   └── test_model.py             # Model behavior/performance tests
+├── requirements.txt              # Python dependencies
+├── .gitignore                    # Ignored local artifacts, data, and caches
 └── README.md
 ```
 
-## Setup and Installation
+## MLOps workflow
 
-### 1. Clone the Repository
-```bash
-git clone <your-repository-url>
-cd heart-disease-prediction
+```text
+Raw data
+   │
+   ▼
+DVC data versioning
+   │
+   ▼
+Preprocessing
+   │
+   ▼
+Model training
+   │
+   ├── MLflow logs parameters
+   ├── MLflow logs metrics
+   └── MLflow logs model artifacts
+   │
+   ▼
+Evaluation and model validation
+   │
+   ▼
+pytest test suite
+   │
+   ▼
+GitHub Actions CI/CD
+   │
+   ▼
+Drift monitoring with Evidently
 ```
 
-### 2. Environment Setup
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/drkianmaleki/Heart-Disease-Prediction.git
+cd Heart-Disease-Prediction
+```
+
+Create and activate a virtual environment:
+
 ```bash
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+On Windows PowerShell:
+
+```powershell
+venv\Scripts\activate
+```
+
+On macOS/Linux:
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 3. Data Retrieval (DVC)
-The dataset is versioned using DVC. To pull the data from the remote storage:
+## Data retrieval with DVC
+
+The dataset is tracked with DVC. After installing dependencies, retrieve the data with:
+
 ```bash
 dvc pull
 ```
 
-## Workflow
+If DVC remote storage is not configured on your machine, place the dataset manually in the expected data path defined in:
 
-### Experiment Tracking (MLflow)
-To run the training pipeline and log results to MLflow:
+```text
+configs/config.yaml
+```
+
+## Training
+
+Run the training pipeline:
+
 ```bash
 python src/train.py
 ```
-All hyperparameters are loaded from `configs/config.yaml`. To identify the best performing model across multiple runs:
+
+The training script loads configuration values from:
+
+```text
+configs/config.yaml
+```
+
+During training, MLflow logs:
+
+* model parameters
+* evaluation metrics
+* model artifacts
+* run metadata
+
+## Experiment tracking with MLflow
+
+Start the MLflow UI:
+
+```bash
+mlflow ui
+```
+
+Then open the local MLflow dashboard in your browser, usually at:
+
+```text
+http://127.0.0.1:5000
+```
+
+Compare recorded runs programmatically:
+
 ```bash
 python src/compare_runs.py
 ```
 
-### Running Tests
-The test suite validates preprocessing, data integrity, and model behavior:
+## Testing
+
+Run the full test suite:
+
 ```bash
 pytest tests/ -v
 ```
 
-### Drift Monitoring
-To check for data drift between the training set and "production" data:
+The tests cover:
+
+* preprocessing behavior
+* data validation
+* expected model output behavior
+* minimum model performance requirements
+
+## Drift monitoring
+
+Run drift monitoring:
+
 ```bash
 python src/monitor_drift.py
 ```
-This generates an HTML report in the `reports/` directory and exits with a non-zero code if drift exceeds the threshold.
 
----
+The monitoring script compares reference data against simulated or incoming production-like data and generates an Evidently report.
 
-## Drift Analysis & Monitoring Report
+In the current project analysis, **cholesterol (`chol`)** and **oldpeak** showed notable drift in the simulated production data.
 
-### 1. Which features showed drift and why?
-In the simulated production environment, the features **Cholesterol (chol)** and **Oldpeak** showed significant statistical drift.
-*   **Analysis**: This drift was observed when comparing the baseline training set against simulated incoming data. The shift in cholesterol levels suggests a change in the patient demographic or a change in the data collection source.
+### Why drift matters
 
-### 2. Would this drift likely affect model performance?
-**Yes.** Heart disease prediction relies heavily on these physiological markers. 
-- **Cholesterol** is a primary indicator; if the model was trained on a population with a lower mean, it may under-predict risk for the current population.
-- **Oldpeak** (ST depression induced by exercise) is a sensitive indicator of heart stress. A significant shift here directly impacts the model's sensitivity and specificity.
+For a heart disease prediction model, drift in clinically meaningful features can affect model reliability. For example:
 
-### 3. Recommendations
-Based on the Evidently report results:
-*   **Action**: **Investigate and Retrain.**
-*   **Justification**: Because key predictive features showed drift exceeding our threshold, the model should be retrained. I recommend checking if this is a "data bug" (e.g., unit change) or a "real-world shift." If it is a real-world shift, the new data must be incorporated into the training pipeline to maintain accuracy.
+* A shift in cholesterol distribution may indicate a different patient population or data collection process.
+* A shift in oldpeak may affect the model because oldpeak is related to exercise-induced ST depression and cardiac stress.
 
----
+When important predictive features drift, the model should be investigated and potentially retrained.
 
-## CI/CD Pipeline
-The GitHub Actions workflow (`.github/workflows/pipeline.yml`) ensures high quality through two primary stages:
-1.  **Test Job**: Installs dependencies and runs the full `pytest` suite.
-2.  **Train Job**: If tests pass, the model is trained. The job verifies that the model meets minimum performance thresholds (e.g., Accuracy > 0.80) before completing successfully.
+## CI/CD pipeline
 
+The GitHub Actions workflow is located at:
 
+```text
+.github/workflows/pipeline.yml
+```
+
+The workflow is designed to:
+
+1. install dependencies
+2. run the pytest suite
+3. train the model after tests pass
+4. verify that performance meets minimum thresholds
+
+This helps ensure that changes to code, data handling, or model logic do not silently break the pipeline.
+
+## Model lifecycle summary
+
+This project demonstrates a basic but complete MLOps lifecycle:
+
+| Stage               | Tooling        |
+| ------------------- | -------------- |
+| Code versioning     | Git / GitHub   |
+| Data versioning     | DVC            |
+| Training            | scikit-learn   |
+| Experiment tracking | MLflow         |
+| Testing             | pytest         |
+| CI/CD               | GitHub Actions |
+| Drift monitoring    | Evidently      |
+
+## Professional focus
+
+This project is part of a professional machine-learning portfolio focused on:
+
+* applied healthcare ML
+* reproducible ML workflows
+* MLOps fundamentals
+* model validation
+* experiment tracking
+* post-training monitoring
+
+## Future work
+
+Potential improvements:
+
+* add a small FastAPI or Streamlit interface
+* add Docker support
+* add model registry workflow with MLflow
+* improve feature documentation
+* add explainability with SHAP
+* expand monitoring to include prediction drift and performance decay
+* add scheduled CI runs for periodic pipeline validation
+
+## Important note
+
+This project should be interpreted as a machine-learning engineering and MLOps demonstration. It should not be used for clinical decision-making.
