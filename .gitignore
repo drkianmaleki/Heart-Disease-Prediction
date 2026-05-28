@@ -42,5 +42,24 @@ logs/
 outputs/
 *.log
 
-# MLflow local tracking
+
+# Local MLflow files
+mlflow.db
 mlruns/
+mlartifacts/
+
+# Generated monitoring reports
+reports/*.html
+
+# Data files
+data/
+*.csv
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+.venv/
+venv/
